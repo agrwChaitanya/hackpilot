@@ -22,10 +22,10 @@ def cmd_spec(args: argparse.Namespace) -> None:
     if not brief:
         print("Error: No brief found. Run 'hackpilot init' first.")
         sys.exit(1)
-    print("Generating specification using LLM...")
+    print("Generating specification contract using LLM...")
     spec = planner.make_spec(brief)
     state.save("spec", spec)
-    print(f"Generated spec with {len(spec.features)} features.")
+    print(f"Generated project contract with {len(spec.features)} features.")
     print(f"Summary: {spec.summary}")
 
 
@@ -34,12 +34,12 @@ def cmd_tasks(args: argparse.Namespace) -> None:
     if not spec:
         print("Error: No spec found. Run 'hackpilot spec' first.")
         sys.exit(1)
-    print("Generating tasks using LLM...")
+    print("Generating dependency-aware tasks using LLM...")
     tasks = planner.make_tasks(spec)
     state.save_tasks(tasks)
     print(f"Generated {len(tasks)} implementation tasks.")
     for t in tasks:
-        print(f"  [{t.role}] {t.id}: {t.goal} (files: {t.files})")
+        print(f"  [{t.role}] {t.id} (deps: {t.dependencies}): {t.goal} (files: {t.files})")
 
 
 def cmd_run(args: argparse.Namespace) -> None:
@@ -52,9 +52,21 @@ def cmd_run(args: argparse.Namespace) -> None:
         print("Error: No tasks found. Run 'hackpilot tasks' first.")
         sys.exit(1)
 
+    try:
+        tasks = planner.sort_tasks(tasks)
+    except Exception as e:
+        print(f"Error sorting tasks by dependencies: {e}")
+        sys.exit(1)
+
     for task in tasks:
         if task.status == "done":
             print(f"Task {task.id} already done. Skipping.")
+            continue
+
+        task_map = {t.id: t for t in tasks}
+        unmet_deps = [dep for dep in task.dependencies if dep in task_map and task_map[dep].status != "done"]
+        if unmet_deps:
+            print(f"Task {task.id} has unmet dependencies ({unmet_deps}). Skipping for now.")
             continue
 
         print(f"\n--- Running Task {task.id} ({task.role}): {task.goal} ---")
@@ -77,7 +89,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             task.error = None
             print(f"Task {task.id} verified successfully!")
         else:
-            print(f"Verification failed for task {task.id}: {err}. Attempting fix...")
+            print(f"Verification failed for task {task.id}: {err}. Attempting targeted repair...")
             fix_prompt = prompts.render_fix(task, err or "Unknown verification error")
             fix_reply = providers.ask(fix_prompt)
             try:
@@ -112,12 +124,13 @@ def cmd_status(args: argparse.Namespace) -> None:
     print(f"Brief: {'Loaded' if brief else 'Not found'}")
     if brief:
         print(f"  Theme: {brief.theme}")
-    print(f"Spec: {'Loaded' if spec else 'Not found'}")
+    print(f"Spec Contract: {'Loaded' if spec else 'Not found'}")
     if spec:
         print(f"  Features: {len(spec.features)}")
+        print(f"  Conventions: {len(spec.conventions)}")
     print(f"Tasks: {len(tasks)} total")
     for t in tasks:
-        print(f"  [{t.status}] {t.id} ({t.role}): {t.goal}")
+        print(f"  [{t.status}] {t.id} ({t.role}, deps: {t.dependencies}): {t.goal}")
 
 
 def main() -> None:
@@ -132,13 +145,13 @@ def main() -> None:
     p_init.add_argument("--criteria", required=True, help="Comma-separated evaluation criteria")
 
     # spec
-    subparsers.add_parser("spec", help="Generate specification from brief")
+    subparsers.add_parser("spec", help="Generate specification project contract from brief")
 
     # tasks
-    subparsers.add_parser("tasks", help="Generate implementation tasks from spec")
+    subparsers.add_parser("tasks", help="Generate dependency-aware implementation tasks from spec")
 
     # run
-    subparsers.add_parser("run", help="Run implementation tasks (prompt, apply, verify)")
+    subparsers.add_parser("run", help="Run implementation tasks (prompt, apply, verify, repair)")
 
     # status
     subparsers.add_parser("status", help="Show project status")

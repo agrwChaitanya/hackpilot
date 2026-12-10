@@ -4,8 +4,8 @@ import subprocess
 from hackpilot.models import Task
 
 
-def _git_commit(task_id: str) -> None:
-    """Run git add and git commit before applying changes."""
+def _git_checkpoint(task_id: str) -> None:
+    """Run git add and git commit as a checkpoint before applying changes."""
     try:
         subprocess.run(["git", "add", "-A"], check=False, capture_output=True)
         res = subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True)
@@ -19,9 +19,18 @@ def _git_commit(task_id: str) -> None:
         pass
 
 
+def rollback_git() -> None:
+    """Roll back uncommitted or failed changes to last checkpoint."""
+    try:
+        subprocess.run(["git", "checkout", "."], check=False, capture_output=True)
+        subprocess.run(["git", "clean", "-fd"], check=False, capture_output=True)
+    except Exception:
+        pass
+
+
 def apply(reply: str, task: Task) -> list[str]:
-    """Parse FILE blocks from reply, validate paths against task.files, git commit, and write files."""
-    _git_commit(task.id)
+    """Parse FILE blocks from reply, validate paths with symlink and workspace checks, git checkpoint, and write files."""
+    _git_checkpoint(task.id)
 
     pattern = re.compile(
         r"=== FILE:\s*([^\n]+?)\s*===\s*\n?([\s\S]*?)(?:=== END ===)",
@@ -37,39 +46,59 @@ def apply(reply: str, task: Task) -> list[str]:
 
     written_files = []
     allowed_files = {Path(f).as_posix() for f in task.files}
+    cwd_resolved = Path.cwd().resolve()
 
-    for file_path_str, content in matches:
-        file_path_str = file_path_str.strip()
+    try:
+        for file_path_str, content in matches:
+            file_path_str = file_path_str.strip()
 
-        # 1. Reject absolute paths
-        path_obj = Path(file_path_str)
-        if (
-            path_obj.is_absolute()
-            or file_path_str.startswith("/")
-            or file_path_str.startswith("\\")
-            or re.match(r"^[a-zA-Z]:", file_path_str)
-        ):
-            raise ValueError(f"Absolute path not allowed: {file_path_str}")
+            # 1. Reject absolute paths or drive letters
+            path_obj = Path(file_path_str)
+            if (
+                path_obj.is_absolute()
+                or file_path_str.startswith("/")
+                or file_path_str.startswith("\\")
+                or re.match(r"^[a-zA-Z]:", file_path_str)
+            ):
+                raise ValueError(f"Absolute path not allowed: {file_path_str}")
 
-        # 2. Reject ".."
-        if ".." in path_obj.parts or any(p == ".." for p in path_obj.parts):
-            raise ValueError(f"Directory traversal ('..') not allowed: {file_path_str}")
+            # 2. Reject ".." directory traversal
+            if ".." in path_obj.parts or any(p == ".." for p in path_obj.parts):
+                raise ValueError(f"Directory traversal ('..') not allowed: {file_path_str}")
 
-        # 3. Reject files not in task.files
-        normalized_path = path_obj.as_posix()
-        if normalized_path not in allowed_files:
-            raise ValueError(f"File not allowed for task {task.id}: {file_path_str}. Allowed: {task.files}")
+            # 3. Symlink protection
+            if path_obj.is_symlink() or any(p.is_symlink() for p in path_obj.parents if p.exists()):
+                raise ValueError(f"Symlinks are not allowed: {file_path_str}")
 
-        # Clean up optional markdown code block wrapper
-        content = content.strip()
-        if content.startswith("```"):
-            lines = content.splitlines()
-            if len(lines) >= 2 and lines[-1].strip() == "```":
-                content = "\n".join(lines[1:-1])
+            # 4. Workspace boundary check
+            try:
+                full_path = (cwd_resolved / path_obj).resolve()
+                if not full_path.is_relative_to(cwd_resolved):
+                    raise ValueError(f"Path outside workspace boundary: {file_path_str}")
+            except Exception as e:
+                raise ValueError(f"Invalid path {file_path_str}: {e}")
 
-        target_path = Path(file_path_str)
-        target_path.parent.mkdir(parents=True, exist_ok=True)
-        target_path.write_text(content, encoding="utf-8")
-        written_files.append(file_path_str)
+            # 5. Reject files not in task.files
+            normalized_path = path_obj.as_posix()
+            if normalized_path not in allowed_files:
+                raise ValueError(f"File not allowed for task {task.id}: {file_path_str}. Allowed: {task.files}")
 
-    return written_files
+            # Clean up optional markdown code block wrapper
+            content = content.strip()
+            if content.startswith("```"):
+                lines = content.splitlines()
+                if len(lines) >= 2 and lines[-1].strip() == "```":
+                    content = "\n".join(lines[1:-1])
+
+            target_path = Path(file_path_str)
+            if target_path.is_symlink():
+                raise ValueError(f"Target is a symlink: {file_path_str}")
+            
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(content, encoding="utf-8")
+            written_files.append(file_path_str)
+
+        return written_files
+    except Exception as e:
+        rollback_git()
+        raise e

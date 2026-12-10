@@ -1,4 +1,4 @@
-You are an expert software architect. Based on the following hackathon brief, generate a detailed application specification in valid JSON format.
+You are an expert software architect. Based on the following hackathon brief, generate a detailed project contract in valid JSON format including architecture, conventions, dependencies, api_schemas (OpenAPI), and features.
 
 Brief:
 - Theme: {{ brief.theme }}
@@ -16,7 +16,21 @@ Brief:
 
 Return ONLY a valid JSON object with the following structure:
 {
-  "summary": "High-level summary of the generated application specification",
-  "features": ["feature 1", "feature 2"],
-  "openapi": {}
+  "summary": "High-level summary of the application specification",
+  "architecture": "Detailed description of frontend and backend architecture, components, and data flow",
+  "api_schemas": {
+    "openapi": "3.0.0",
+    "info": {"title": "API", "version": "1.0.0"},
+    "paths": {
+      "/api/items": {
+        "get": {
+          "summary": "List items",
+          "responses": {"200": {"description": "Successful response"}}
+        }
+      }
+    }
+  },
+  "conventions": ["Use Python type hints", "Use React functional components"],
+  "dependencies": ["fastapi", "uvicorn", "pydantic", "react", "vite"],
+  "features": ["feature 1", "feature 2"]
 }

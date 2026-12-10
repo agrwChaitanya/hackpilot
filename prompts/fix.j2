@@ -1,19 +1,19 @@
-You are an expert developer fixing a failed hackathon task.
+You are an expert developer fixing a failing task verification in a hackathon application.
 
 Task ID: {{ task.id }}
 Role: {{ task.role }}
 Goal: {{ task.goal }}
 
-Error encountered:
+Verification Error / Test Failure Output:
 {{ error }}
 
-Relevant Files:
+Current Files:
 {{ files_content }}
 
 Instructions:
-- Fix the error and update the files.
+- Analyze the error output above and fix the issue in the relevant file(s).
 - Use exact output format:
 === FILE: path/to/file ===
 ... code ...
 === END ===
-- Write only the file requested. Keep it small and typed. Explain key choices briefly.
+- Write only the file requested or needed to fix the error. Keep it clean, typed, and correct.

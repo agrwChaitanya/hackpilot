@@ -4,15 +4,28 @@ from hackpilot.models import Task, Spec
 
 
 def build(task: Task, spec: Spec) -> str:
-    """Build context string containing the goal, OpenAPI contract, and current contents of task.files."""
+    """Build context string containing the goal, project contract (architecture, conventions, dependencies, OpenAPI contract), and current contents of task.files."""
     parts = []
 
     # 1. Task goal
     parts.append(f"Goal:\n{task.goal}")
 
-    # 2. OpenAPI contract
-    openapi_str = json.dumps(spec.openapi, indent=2) if spec.openapi else "{}"
-    parts.append(f"OpenAPI Contract:\n{openapi_str}")
+    # 2. Project Contract (Architecture, Conventions, Dependencies, OpenAPI)
+    contract_info = []
+    contract_info.append(f"Summary: {spec.summary}")
+    contract_info.append(f"Architecture:\n{spec.architecture}")
+    if spec.conventions:
+        contract_info.append("Conventions:\n" + "\n".join(f"- {c}" for c in spec.conventions))
+    if spec.dependencies:
+        contract_info.append("Dependencies:\n" + "\n".join(f"- {d}" for d in spec.dependencies))
+    
+    api_dict = spec.api_schemas if spec.api_schemas else spec.openapi
+    if not api_dict:
+        api_dict = {"paths": {}}
+    openapi_str = json.dumps(api_dict, indent=2)
+    contract_info.append(f"API Schema (OpenAPI):\n{openapi_str}")
+
+    parts.append("Project Contract:\n" + "\n\n".join(contract_info))
 
     # 3. Current contents of task files
     if task.files:

@@ -17,25 +17,6 @@ def sample_task():
 
 
 @patch("hackpilot.apply.subprocess.run")
-def test_apply_success(mock_subprocess, sample_task, tmp_path):
-    reply = """
-=== FILE: backend/main.py ===
-from fastapi import FastAPI
-app = FastAPI()
-=== END ===
-
-=== FILE: backend/config.py ===
-DEBUG = True
-=== END ===
-"""
-    # Use tmp_path context or let it write relative to current dir
-    # To be safe with file writing during tests, let's change directory or mock Path.write_text
-    # Or test with tmp_path by modifying task.files to use tmp_path / relative paths.
-    # Actually, let's test writing real files in a temp directory or mock Path.write_text / Path.mkdir.
-    pass
-
-
-@patch("hackpilot.apply.subprocess.run")
 def test_apply_writes_files_and_commits(mock_subprocess, sample_task, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     reply = """
@@ -50,7 +31,6 @@ print("hello main")
     assert main_file.exists()
     assert main_file.read_text(encoding="utf-8") == 'print("hello main")'
     
-    # Verify subprocess.run was called for git add / commit
     assert mock_subprocess.called
 
 
@@ -100,3 +80,32 @@ hacked
 """
     with pytest.raises(ValueError, match="File not allowed"):
         apply.apply(reply, sample_task)
+
+
+@patch("hackpilot.apply.subprocess.run")
+def test_apply_rejects_symlink(mock_subprocess, sample_task, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    # Create a symlink or mock is_symlink
+    with patch.object(Path, "is_symlink", return_value=True):
+        reply = """
+=== FILE: backend/main.py ===
+symlink content
+=== END ===
+"""
+        with pytest.raises(ValueError, match="Symlink"):
+            apply.apply(reply, sample_task)
+
+
+@patch("hackpilot.apply.rollback_git")
+@patch("hackpilot.apply.subprocess.run")
+def test_apply_rollback_on_error(mock_subprocess, mock_rollback, sample_task, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    # Unauthorized file should trigger exception and rollback
+    reply = """
+=== FILE: backend/unauthorized.py ===
+bad
+=== END ===
+"""
+    with pytest.raises(ValueError, match="File not allowed"):
+        apply.apply(reply, sample_task)
+    assert mock_rollback.called
