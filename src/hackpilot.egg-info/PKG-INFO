@@ -1,0 +1,56 @@
+Metadata-Version: 2.4
+Name: hackpilot
+Version: 0.1.0
+Summary: A Python 3.11 CLI that turns a hackathon brief into tasks for separate LLMs and verifies their code.
+License: MIT
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: jinja2>=3.0.0
+Requires-Dist: uvicorn>=0.20.0
+Requires-Dist: fastapi>=0.90.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0.0; extra == "dev"
+Requires-Dist: schemathesis>=3.0.0; extra == "dev"
+
+# Hackpilot
+
+Hackpilot is a Python 3.11 CLI that turns a hackathon brief into tasks for separate LLMs (frontend and backend) and verifies their code automatically.
+
+## Setup
+
+1. Ensure Python 3.11+ is installed.
+2. Install the package in editable mode with development dependencies:
+   ```bash
+   pip install -e .[dev]
+   ```
+
+## Example Usage
+
+1. Initialize a hackathon brief:
+   ```bash
+   hackpilot init --theme "Student Expense Tracker" --hours 24 --criteria "Test coverage, Working API"
+   ```
+
+2. Generate the specification from the brief:
+   ```bash
+   hackpilot spec
+   ```
+
+3. Break down the specification into implementation tasks:
+   ```bash
+   hackpilot tasks
+   ```
+
+4. Execute tasks (using interactive paste mode with LLMs):
+   ```bash
+   hackpilot run
+   ```
+
+5. Check project execution status:
+   ```bash
+   hackpilot status
+   ```

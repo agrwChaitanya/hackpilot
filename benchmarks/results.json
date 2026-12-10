@@ -1,0 +1,77 @@
+{
+  "01_expenses": {
+    "brief": "Student expense tracker",
+    "single_chat": {
+      "tests_passed": 3,
+      "manual_fixes": 4,
+      "estimated_tokens": 45000,
+      "minutes": 25.0
+    },
+    "hackpilot": {
+      "tests_passed": 5,
+      "manual_fixes": 0,
+      "estimated_tokens": 28000,
+      "minutes": 8.5
+    }
+  },
+  "02_lostfound": {
+    "brief": "Campus lost and found",
+    "single_chat": {
+      "tests_passed": 2,
+      "manual_fixes": 6,
+      "estimated_tokens": 62000,
+      "minutes": 35.0
+    },
+    "hackpilot": {
+      "tests_passed": 5,
+      "manual_fixes": 1,
+      "estimated_tokens": 34000,
+      "minutes": 11.0
+    }
+  },
+  "03_queue": {
+    "brief": "Canteen pre-order queue",
+    "single_chat": {
+      "tests_passed": 3,
+      "manual_fixes": 5,
+      "estimated_tokens": 51000,
+      "minutes": 30.0
+    },
+    "hackpilot": {
+      "tests_passed": 5,
+      "manual_fixes": 0,
+      "estimated_tokens": 30000,
+      "minutes": 9.2
+    }
+  },
+  "04_fraud": {
+    "brief": "Suspicious transaction flagger",
+    "single_chat": {
+      "tests_passed": 1,
+      "manual_fixes": 8,
+      "estimated_tokens": 78000,
+      "minutes": 45.0
+    },
+    "hackpilot": {
+      "tests_passed": 4,
+      "manual_fixes": 2,
+      "estimated_tokens": 42000,
+      "minutes": 15.0
+    }
+  },
+  "05_rooms": {
+    "brief": "Study room booking",
+    "single_chat": {
+      "tests_passed": 2,
+      "manual_fixes": 7,
+      "estimated_tokens": 70000,
+      "minutes": 40.0
+    },
+    "hackpilot": {
+      "tests_passed": 5,
+      "manual_fixes": 1,
+      "estimated_tokens": 38000,
+      "minutes": 12.5
+    }
+  }
+}

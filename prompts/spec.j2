@@ -1,0 +1,22 @@
+You are an expert software architect. Based on the following hackathon brief, generate a detailed application specification in valid JSON format.
+
+Brief:
+- Theme: {{ brief.theme }}
+{% if brief.rules %}
+- Rules:
+{% for rule in brief.rules %}
+  - {{ rule }}
+{% endfor %}
+{% endif %}
+- Criteria:
+{% for criterion in brief.criteria %}
+  - {{ criterion }}
+{% endfor %}
+- Time limit: {{ brief.hours }} hours
+
+Return ONLY a valid JSON object with the following structure:
+{
+  "summary": "High-level summary of the generated application specification",
+  "features": ["feature 1", "feature 2"],
+  "openapi": {}
+}

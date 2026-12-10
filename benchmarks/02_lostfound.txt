@@ -1,0 +1,5 @@
+Theme: Campus lost and found
+Features: post lost or found item; search by keyword and location; suggest matches by category and location; mark as returned
+Rules: React + FastAPI, SQLite, no external APIs, no login
+Judging: usefulness, search quality, completeness
+Hours: 8

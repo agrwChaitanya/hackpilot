@@ -1,0 +1,5 @@
+Theme: Canteen pre-order queue
+Features: view menu; place order; get token number; staff updates status; student sees queue position
+Rules: React + FastAPI, SQLite, no external APIs, no login
+Judging: reliability, user flow, completeness
+Hours: 8

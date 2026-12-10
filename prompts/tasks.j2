@@ -1,0 +1,21 @@
+You are an expert technical project manager. Based on the following application specification, break down the work into actionable implementation tasks. Some tasks must be for the "frontend" (React/Vite) and some for the "backend" (FastAPI, app in main.py).
+
+Specification Summary:
+{{ spec.summary }}
+
+Features:
+{% for feature in spec.features %}
+- {{ feature }}
+{% endfor %}
+
+Return ONLY a valid JSON array of tasks with the following structure:
+[
+  {
+    "id": "backend-init",
+    "role": "backend",
+    "goal": "Initialize FastAPI app and models",
+    "files": ["backend/main.py"],
+    "status": "todo",
+    "error": null
+  }
+]

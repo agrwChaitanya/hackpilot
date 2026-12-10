@@ -1,0 +1,5 @@
+Theme: Suspicious transaction flagger
+Features: upload CSV (date, amount, merchant, city); flag large amounts, rapid repeats and sudden city changes; show reason; mark safe or fraud
+Rules: React + FastAPI, SQLite, rule-based only, sample data included
+Judging: detection accuracy, explainability, design
+Hours: 12

@@ -1,0 +1,5 @@
+Theme: Student expense tracker
+Features: add and delete expenses; list by category; monthly total; warn when over budget
+Rules: React + FastAPI, SQLite, no external APIs, no login
+Judging: usefulness, completeness, design
+Hours: 6

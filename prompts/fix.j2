@@ -1,0 +1,19 @@
+You are an expert developer fixing a failed hackathon task.
+
+Task ID: {{ task.id }}
+Role: {{ task.role }}
+Goal: {{ task.goal }}
+
+Error encountered:
+{{ error }}
+
+Relevant Files:
+{{ files_content }}
+
+Instructions:
+- Fix the error and update the files.
+- Use exact output format:
+=== FILE: path/to/file ===
+... code ...
+=== END ===
+- Write only the file requested. Keep it small and typed. Explain key choices briefly.

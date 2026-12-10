@@ -1,0 +1,5 @@
+Theme: Study room booking
+Features: list rooms; book a time slot; reject overlapping bookings; cancel; daily view
+Rules: React + FastAPI, SQLite, no external APIs, no login
+Judging: correctness, edge cases, usability
+Hours: 12
