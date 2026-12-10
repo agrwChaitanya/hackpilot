@@ -1,0 +1,9 @@
+.hackpilot/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.env
+dist/
+build/
+.DS_Store
