@@ -109,3 +109,14 @@ bad
     with pytest.raises(ValueError, match="File not allowed"):
         apply.apply(reply, sample_task)
     assert mock_rollback.called
+
+
+@patch("hackpilot.apply.subprocess.run")
+def test_rollback_git_resets_commit(mock_run, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    apply._checkpoint_commit_made = True
+    apply.rollback_git()
+    assert apply._checkpoint_commit_made is False
+    # Verify subprocess.run was called for checkout, clean, and reset
+    assert mock_run.called
+

@@ -4,8 +4,13 @@ import subprocess
 from hackpilot.models import Task
 
 
+_checkpoint_commit_made = False
+
+
 def _git_checkpoint(task_id: str) -> None:
     """Run git add and git commit as a checkpoint before applying changes."""
+    global _checkpoint_commit_made
+    _checkpoint_commit_made = False
     try:
         subprocess.run(["git", "add", "-A"], check=False, capture_output=True)
         res = subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True)
@@ -15,15 +20,20 @@ def _git_checkpoint(task_id: str) -> None:
                 check=True,
                 capture_output=True,
             )
+            _checkpoint_commit_made = True
     except Exception:
         pass
 
 
 def rollback_git() -> None:
-    """Roll back uncommitted or failed changes to last checkpoint."""
+    """Roll back uncommitted or failed changes to last checkpoint and remove checkpoint commit if made."""
+    global _checkpoint_commit_made
     try:
         subprocess.run(["git", "checkout", "."], check=False, capture_output=True)
         subprocess.run(["git", "clean", "-fd"], check=False, capture_output=True)
+        if _checkpoint_commit_made:
+            subprocess.run(["git", "reset", "--mixed", "HEAD~1"], check=False, capture_output=True)
+            _checkpoint_commit_made = False
     except Exception:
         pass
 

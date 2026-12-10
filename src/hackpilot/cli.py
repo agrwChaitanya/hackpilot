@@ -107,6 +107,7 @@ def cmd_run(args: argparse.Namespace) -> None:
                 task.error = None
                 print(f"Task {task.id} fixed and verified successfully!")
             else:
+                apply.rollback_git()
                 task.status = "failed"
                 task.error = err_fix
                 print(f"Task {task.id} failed verification after fix: {err_fix}")
